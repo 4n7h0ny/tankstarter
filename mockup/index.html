@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TankStarter design mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f9f8;
+    --surface: #ffffff;
+    --ink: #0e2a33;
+    --ink-soft: #4a6670;
+    --line: #d6e6e3;
+    --teal: #0f766e;
+    --teal-dark: #0b5a54;
+    --aqua: #dcf2ee;
+    --aqua-deep: #bfe6df;
+    --coral: #e8573a;
+    --coral-dark: #cf4426;
+    --warn-bg: #fff4e0;
+    --warn-ink: #8a5300;
+    --ok: #15803d;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  .mock-note { background: var(--ink); color: #d8ecea; font-size: 12.5px; text-align: center; padding: 6px 12px; }
+
+  header.site { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-family: "Fraunces", serif; font-weight: 700; font-size: 21px; text-decoration: none; }
+  .logo span { color: var(--teal); }
+  nav.main { display: none; gap: 26px; font-size: 14.5px; font-weight: 500; color: var(--ink-soft); }
+  nav.main a { text-decoration: none; }
+  nav.main a:hover { color: var(--teal); }
+
+  .hero { padding: 26px 0 18px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--teal); }
+  .hero h1 { font-size: clamp(30px, 6.4vw, 50px); margin-top: 8px; max-width: 16ch; }
+  .hero h1 em { font-style: normal; color: var(--teal); }
+  .hero p { margin: 12px 0 0; color: var(--ink-soft); max-width: 52ch; font-size: 16.5px; }
+
+  .layout { display: grid; gap: 18px; padding-bottom: 40px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .step { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .step b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13.5px; flex: none; }
+  .step h2 { font-size: 20px; }
+  .hint { font-size: 13.5px; color: var(--ink-soft); margin: -4px 0 12px; }
+
+  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sizes button { border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 4px; font-weight: 700; font-size: 16px; line-height: 1.1; }
+  .sizes button small { display: block; font-weight: 500; font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+  .sizes button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .sizes button[aria-pressed="true"] small { color: #cdeee9; }
+
+  .fish { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fish li { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 14px; padding: 9px 10px 9px 12px; }
+  .fish li.on { border-color: var(--teal); background: #f1faf8; }
+  .swatch { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+  .fish .name { font-weight: 600; line-height: 1.2; }
+  .fish .meta { font-size: 12.5px; color: var(--ink-soft); }
+  .fish .grow { flex: 1; min-width: 0; }
+  .counter { display: flex; align-items: center; gap: 4px; flex: none; }
+  .counter button { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 19px; font-weight: 600; line-height: 1; }
+  .counter button:hover { border-color: var(--teal); color: var(--teal); }
+  .counter output { width: 24px; text-align: center; font-weight: 700; }
+  .more { display: block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; border: 1.5px dashed var(--aqua-deep); background: transparent; color: var(--teal); font-weight: 600; font-size: 14.5px; }
+
+  .blueprint { border-color: var(--aqua-deep); padding: 0; overflow: hidden; }
+  .bp-head { background: linear-gradient(160deg, #e3f5f1, #cdeee8); padding: 18px; }
+  .bp-head h2 { font-size: 23px; margin-top: 4px; }
+  .bp-sub { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
+  .meter { margin-top: 14px; }
+  .meter-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 600; }
+  .meter-top strong { font-size: 15px; }
+  .bar { height: 12px; border-radius: 99px; background: #fff; margin-top: 6px; overflow: hidden; border: 1px solid var(--aqua-deep); }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--ok); transition: width .25s ease, background .25s ease; }
+  .notes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .notes li { font-size: 13.5px; border-radius: 10px; padding: 8px 10px; background: var(--warn-bg); color: var(--warn-ink); font-weight: 500; }
+  .notes li.good { background: #e6f6ea; color: #14602f; }
+
+  .bp-body { padding: 6px 18px 18px; }
+  .group-title { font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); margin: 16px 0 2px; }
+  .item { display: grid; grid-template-columns: 24px 1fr; gap: 4px 10px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .item:last-of-type { border-bottom: 0; }
+  .item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); }
+  .item .what { font-weight: 600; line-height: 1.25; }
+  .item .what b { color: var(--teal); }
+  .item .why { font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+  .buy { grid-column: 2; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--coral); color: #fff; font-weight: 700; font-size: 14.5px; text-decoration: none; padding: 10px 14px; border-radius: 11px; width: 100%; }
+  .buy:hover { background: var(--coral-dark); }
+  .share { width: 100%; margin-top: 14px; padding: 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14.5px; }
+  .disclosure { font-size: 12px; color: var(--ink-soft); margin: 12px 0 0; }
+
+  section.more-sec { padding: 8px 0 36px; }
+  section.more-sec h2 { font-size: 26px; }
+  section.more-sec > .wrap > p { color: var(--ink-soft); margin: 6px 0 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-decoration: none; }
+  .tile:hover { border-color: var(--teal); }
+  .tile strong { display: block; font-family: "Fraunces", serif; font-size: 19px; }
+  .tile span { font-size: 13px; color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips a { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 500; text-decoration: none; }
+  .chips a:hover { border-color: var(--teal); color: var(--teal); }
+
+  footer { background: var(--ink); color: #b9d3d0; font-size: 13.5px; padding: 26px 0 86px; }
+  footer strong { color: #fff; font-family: "Fraunces", serif; font-size: 18px; }
+  footer p { margin: 8px 0 0; max-width: 62ch; }
+
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(14,42,51,.08); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sticky .t { font-size: 12px; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .sticky .v { font-weight: 700; line-height: 1.2; }
+  .sticky a { flex: none; background: var(--teal); color: #fff; text-decoration: none; font-weight: 700; font-size: 14.5px; padding: 10px 14px; border-radius: 11px; }
+
+  @media (min-width: 560px) {
+    .sizes { grid-template-columns: repeat(7, 1fr); }
+    .item { grid-template-columns: 24px 1fr auto; align-items: center; }
+    .buy { grid-column: 3; grid-row: 1; margin-top: 0; width: auto; white-space: nowrap; }
+    .tiles { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (min-width: 940px) {
+    nav.main { display: flex; }
+    .hero { padding: 44px 0 26px; }
+    .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 24px; }
+    .blueprint { position: sticky; top: 76px; }
+    .sticky { display: none; }
+    footer { padding-bottom: 30px; }
+    .card { padding: 22px; }
+    .bp-head { padding: 22px; }
+    .bp-body { padding: 6px 22px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mock-note">Design mockup with sample fish and sample numbers. Buttons don't link anywhere yet.</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="2" y="5" width="26" height="20" rx="5" fill="#dcf2ee" stroke="#0f766e" stroke-width="2"/>
+        <path d="M2 12 q4 -3 8 0 t8 0 t8 0" fill="none" stroke="#0f766e" stroke-width="2"/>
+        <path d="M11 19 q4 -4 8 0 q-4 4 -8 0z M19 19 l3 -2.5 v5z" fill="#e8573a"/>
+      </svg>
+      <b>Tank<span>Starter</span></b>
+    </a>
+    <nav class="main">
+      <a href="#">Tank builder</a><a href="#">Tank sizes</a><a href="#">Fish guides</a><a href="#">Calculators</a><a href="#">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Free freshwater tank planner</div>
+      <h1>Plan your tank. Get the <em>exact shopping list.</em></h1>
+      <p>Pick a tank size and the fish you want. We check that they fit and get along, then size the heater, filter and supplies for that tank.</p>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="step"><b>1</b><h2>Tank size</h2></div>
+          <div class="sizes" id="sizes"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="step"><b>2</b><h2>Fish you want</h2></div>
+          <p class="hint">Tap + to add. We'll warn you if something doesn't fit.</p>
+          <ul class="fish" id="fish"></ul>
+          <button class="more" type="button">Browse all 30 fish</button>
+        </div>
+      </div>
+
+      <div class="card blueprint" id="blueprint">
+        <div class="bp-head">
+          <div class="eyebrow">Your blueprint</div>
+          <h2 id="bp-title"></h2>
+          <div class="bp-sub" id="bp-sub"></div>
+          <div class="meter">
+            <div class="meter-top"><span>Stocking level</span><strong id="meter-label"></strong></div>
+            <div class="bar"><i id="meter-bar"></i></div>
+          </div>
+          <ul class="notes" id="notes"></ul>
+        </div>
+        <div class="bp-body">
+          <h3 class="group-title">Equipment, sized for this tank</h3>
+          <div id="equipment"></div>
+          <h3 class="group-title">Starter supplies</h3>
+          <div id="supplies"></div>
+          <button class="share" type="button">Copy a link to this blueprint</button>
+          <p class="disclosure">Paid links. As an Amazon Associate, TankStarter earns from qualifying purchases. Sizes are estimates from published care guidelines.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="more-sec">
+    <div class="wrap">
+      <h2>Start from a tank size</h2>
+      <p>A full setup list and stocking ideas for the most common tanks.</p>
+      <div class="tiles">
+        <a class="tile" href="#"><strong>5 gallon</strong><span>Betta and shrimp tanks</span></a>
+        <a class="tile" href="#"><strong>10 gallon</strong><span>The classic first tank</span></a>
+        <a class="tile" href="#"><strong>20 gallon</strong><span>Room for a community</span></a>
+        <a class="tile" href="#"><strong>29 gallon</strong><span>Schools and centerpiece fish</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="more-sec">
+    <div class="wrap">
+      <h2>Fish guides</h2>
+      <p>Tank size, temperature, group size and tank mates for each fish.</p>
+      <div class="chips">
+        <a href="#">Betta</a><a href="#">Neon tetra</a><a href="#">Guppy</a><a href="#">Corydoras</a><a href="#">Platy</a><a href="#">Cherry shrimp</a><a href="#">Molly</a><a href="#">Zebra danio</a><a href="#">Angelfish</a><a href="#">All fish</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>TankStarter</strong>
+    <p>A free planning tool for freshwater aquariums. Recommendations are estimates based on published care guidelines, not hands-on testing. Always check the needs of the specific fish you buy.</p>
+  </div>
+</footer>
+
+<div class="sticky">
+  <div><div class="t">Your blueprint</div><div class="v" id="sticky-v"></div></div>
+  <a href="#blueprint">See list</a>
+</div>
+
+<script>
+// Sample data and simplified logic, for the mockup only.
+const SIZES = [5, 10, 20, 29, 40, 55, 75];
+const FISH = [
+  { id: "betta", name: "Betta", inches: 2.5, minGal: 5, school: 1, max: 1, temp: "76–81°F", color: "#f8d5cf", fin: "#e8573a" },
+  { id: "neon", name: "Neon tetra", inches: 1.2, minGal: 10, school: 6, temp: "72–78°F", color: "#d3e9fb", fin: "#2b7fd1" },
+  { id: "guppy", name: "Guppy", inches: 1.8, minGal: 5, school: 3, temp: "72–82°F", color: "#fde9c4", fin: "#e59a12" },
+  { id: "cory", name: "Corydoras", inches: 2.2, minGal: 20, school: 6, temp: "72–78°F", color: "#e3ddd3", fin: "#7b6a55" },
+  { id: "platy", name: "Platy", inches: 2.2, minGal: 10, school: 3, temp: "70–80°F", color: "#fbdcc8", fin: "#e0672b" },
+  { id: "shrimp", name: "Cherry shrimp", inches: 0.3, minGal: 5, school: 5, temp: "65–80°F", color: "#f9d3d6", fin: "#cf2f45" },
+];
+const state = { gal: 10, counts: { betta: 0, neon: 6, guppy: 0, cory: 0, platy: 0, shrimp: 0 } };
+const $ = (id) => document.getElementById(id);
+const heaterWatts = (g) => (g <= 5 ? 25 : g <= 10 ? 50 : g <= 20 ? 100 : g <= 29 ? 150 : g <= 40 ? 150 : g <= 55 ? 200 : 300);
+
+function fishIcon(f) {
+  return `<span class="swatch" style="background:${f.color}"><svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8 q7 -8 14 0 q-7 8 -14 0z M15 8 l7 -5 v10z" fill="${f.fin}"/><circle cx="5.5" cy="7" r="1.1" fill="#fff"/></svg></span>`;
+}
+
+function render() {
+  $("sizes").innerHTML = SIZES.map((g) => `<button type="button" aria-pressed="${g === state.gal}" data-gal="${g}">${g}<small>gal</small></button>`).join("");
+  $("fish").innerHTML = FISH.map((f) => {
+    const n = state.counts[f.id];
+    return `<li class="${n ? "on" : ""}">${fishIcon(f)}<div class="grow"><div class="name">${f.name}</div><div class="meta">${f.minGal}+ gal · ${f.temp}${f.school > 1 ? ` · groups of ${f.school}+` : ""}</div></div>
+      <div class="counter"><button type="button" data-fish="${f.id}" data-d="-1" aria-label="Remove one ${f.name}">−</button><output>${n}</output><button type="button" data-fish="${f.id}" data-d="1" aria-label="Add one ${f.name}">+</button></div></li>`;
+  }).join("");
+
+  const picked = FISH.filter((f) => state.counts[f.id] > 0);
+  const total = picked.reduce((n, f) => n + state.counts[f.id], 0);
+  const inches = picked.reduce((n, f) => n + f.inches * state.counts[f.id], 0);
+  const pct = Math.round((inches / state.gal) * 100);
+
+  $("bp-title").textContent = `${state.gal}-gallon tank`;
+  $("bp-sub").textContent = total ? picked.map((f) => `${state.counts[f.id]} ${f.name.toLowerCase()}`).join(" · ") : "No fish added yet";
+  $("sticky-v").textContent = `${state.gal} gal · ${total} fish · ${pct}% stocked`;
+  $("meter-label").textContent = `${pct}% · ${pct <= 85 ? "Good" : pct <= 100 ? "Full" : "Overstocked"}`;
+  $("meter-bar").style.width = Math.min(pct, 100) + "%";
+  $("meter-bar").style.background = pct <= 85 ? "var(--ok)" : pct <= 100 ? "#d98a00" : "var(--coral)";
+
+  const notes = [];
+  picked.forEach((f) => {
+    const n = state.counts[f.id];
+    if (state.gal < f.minGal) notes.push(`${f.name} needs at least a ${f.minGal}-gallon tank.`);
+    if (n < f.school) notes.push(`${f.name} does best in a group of ${f.school} or more. You have ${n}.`);
+    if (f.max && n > f.max) notes.push(`Keep only one ${f.name.toLowerCase()} per tank. Males fight.`);
+  });
+  if (state.counts.betta && state.counts.guppy) notes.push("Bettas often nip guppies' long fins. Consider platies instead.");
+  if (pct > 100) notes.push("This tank is overstocked. Remove some fish or choose a bigger tank.");
+  $("notes").innerHTML = notes.length
+    ? notes.map((t) => `<li>${t}</li>`).join("")
+    : total ? `<li class="good">These fish fit this tank and get along.</li>` : "";
+
+  const row = (what, why, label) => `<label class="item"><input type="checkbox"><div><div class="what">${what}</div><div class="why">${why}</div></div><a class="buy" href="#" onclick="return false">${label} <span aria-hidden="true">↗</span></a></label>`;
+  const w = heaterWatts(state.gal);
+  $("equipment").innerHTML =
+    row(`Heater: <b>${w} watts</b>`, `Holds ${state.gal} gallons at 78°F in a 68°F room.`, "See heaters on Amazon") +
+    row(`Filter: <b>${state.gal * 5}+ gallons per hour</b>`, `Turns the tank over about 5 times an hour.`, "See filters on Amazon") +
+    row(`Gravel or sand: <b>${Math.round(state.gal * 1.2)} lbs</b>`, `About a 1.5 inch layer for this footprint.`, "See substrate on Amazon") +
+    row(`Light and lid for a <b>${state.gal}-gallon</b>`, `A lid cuts evaporation and stops jumpers.`, "See lights on Amazon");
+  $("supplies").innerHTML =
+    row("Water conditioner", `About ${(state.gal / 10).toFixed(1)} mL per full fill. Check your bottle's label.`, "See on Amazon") +
+    row("Liquid water test kit", "For cycling the tank before fish go in.", "See on Amazon") +
+    row("Thermometer", "A heater's dial is only a rough guide.", "See on Amazon") +
+    row(total ? `Food for ${picked[0].name.toLowerCase()}${picked.length > 1 ? " and tank mates" : ""}` : "Fish food", "Small portions once or twice a day.", "See on Amazon");
+}
+
+document.addEventListener("click", (e) => {
+  const size = e.target.closest("[data-gal]");
+  const fish = e.target.closest("[data-fish]");
+  if (size) { state.gal = Number(size.dataset.gal); render(); }
+  if (fish) { const id = fish.dataset.fish; state.counts[id] = Math.max(0, Math.min(20, state.counts[id] + Number(fish.dataset.d))); render(); }
+});
+render();
+</script>
+</body>
+</html>
