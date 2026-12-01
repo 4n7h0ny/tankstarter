@@ -24,8 +24,8 @@ export function generateMetadata({ params }: PageProps): Metadata {
   const tank = TANKS.find((t) => t.slug === params.size);
   if (!tank) return {};
   return {
-    title: pageTitle(`${tank.gallons} Gallon Fish Tank Setup: Equipment & Fish`),
-    description: `What to buy for a ${tank.gallons}-gallon aquarium: heater wattage, filter size, substrate and supplies, plus ${tank.ideas.length} stocking ideas and how many fish it holds.`,
+    title: pageTitle(`${tank.gallons} Gallon Fish Tank Dimensions, Weight & Setup`),
+    description: `A standard ${tank.gallons}-gallon tank is ${tank.dims[0]} × ${tank.dims[1]} × ${tank.dims[2]} inches and weighs about ${tank.filledLbs} lbs full. Heater, filter and substrate sizes, plus stocking ideas.`,
     alternates: { canonical: `/tanks/${tank.slug}` },
   };
 }
@@ -44,7 +44,14 @@ export default function TankSizePage({ params }: PageProps) {
   const fits = SPECIES.map((s) => ({ species: s, max: maxAloneIn(s, g) })).filter((f) => f.max > 0);
   const tooBig = SPECIES.filter((s) => s.minGallons > g);
 
+  const [L, W, H] = tank.dims;
+  const cm = (inches: number) => Math.round(inches * 2.54);
+  const liters = Math.round(g * 3.785);
   const faqs = [
+    {
+      q: `What are the dimensions of a ${g}-gallon fish tank?`,
+      a: `A standard ${g}-gallon glass tank is ${L} inches long, ${W} inches wide and ${H} inches tall (${cm(L)} × ${cm(W)} × ${cm(H)} cm). Sizes vary by about an inch between makers, so measure before buying a stand or lid.`,
+    },
     {
       q: `How many fish can I put in a ${g}-gallon tank?`,
       a: `It depends on the fish. As examples, a ${g}-gallon tank comfortably holds ${fits
@@ -83,7 +90,12 @@ export default function TankSizePage({ params }: PageProps) {
       </div>
       <div className="page-head">
         <div className="eyebrow">{tank.tagline}</div>
-        <h1>{g}-Gallon Tank Setup: What to Buy and What Fits</h1>
+        <h1>{g}-Gallon Fish Tank: Dimensions, Setup and What Fits</h1>
+        <p className="quick-answer">
+          <strong>{g}-gallon tank dimensions:</strong> {L} × {W} × {H} inches ({cm(L)} × {cm(W)} ×{" "}
+          {cm(H)} cm), length × width × height. Holds {g} US gallons ({liters} liters) and weighs about{" "}
+          {tank.filledLbs} lbs when full.
+        </p>
         <p className="lead">{tank.intro}</p>
       </div>
 

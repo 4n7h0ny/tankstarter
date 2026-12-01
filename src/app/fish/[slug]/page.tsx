@@ -27,11 +27,16 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: PageProps): Metadata {
   const s = SPECIES.find((x) => x.slug === params.slug);
   if (!s) return {};
+  const fits = TANKS.map((t) => ({ g: t.gallons, max: maxAloneIn(s, t.gallons) })).filter((f) => f.max > 0);
+  const examples = fits
+    .slice(0, 3)
+    .map((f) => `${f.max} in ${f.g} gal`)
+    .join(", ");
   return {
-    title: pageTitle(`${titleCase(s.name)} Tank Size, Tank Mates & Setup`),
-    description: `${s.name} care: ${s.minGallons}-gallon minimum tank, ${s.tempF[0]}–${s.tempF[1]}°F${
-      s.minGroup > 1 ? `, groups of ${s.minGroup}+` : ""
-    }. See how many fit each tank size, compatible tank mates and a sized equipment list.`,
+    title: pageTitle(`${titleCase(s.name)} Tank Size: How Many per Tank & Tank Mates`),
+    description: `How many ${s.plural} per tank: ${examples || `needs ${s.minGallons}+ gallons`}. ${
+      s.tempF[0]
+    }–${s.tempF[1]}°F${s.minGroup > 1 ? `, groups of ${s.minGroup}+` : ""}, tank mates and a sized setup list.`,
     alternates: { canonical: `/fish/${s.slug}` },
   };
 }
@@ -62,16 +67,21 @@ export default function FishPage({ params }: PageProps) {
         s.minGroup > 1 ? ` for a group of ${s.minGroup}` : ""
       }. A larger tank is more stable and gives you more choice of tank mates.`,
     },
-    ...(firstFit
-      ? [
-          {
-            q: `How many ${s.plural} can I keep in a ${firstFit.tank.gallons}-gallon tank?`,
-            a: `Up to about ${firstFit.max} if they are the only species in the tank. ${
-              s.maxPerTank === 1 ? s.maxReason : `Fewer if you add other fish.`
-            }`,
-          },
-        ]
-      : []),
+    ...perTank
+      .filter((p) => p.max > 0 && [5, 10, 20, 29, 40].includes(p.tank.gallons))
+      .slice(0, 3)
+      .map((p) => ({
+        q: `How many ${s.plural} can I keep in a ${p.tank.gallons}-gallon tank?`,
+        a: `Up to about ${p.max} if they are the only species in the tank. ${
+          s.maxPerTank === 1 ? s.maxReason : "Fewer if you add other fish."
+        }`,
+      })),
+    {
+      q: `What temperature do ${s.plural} need?`,
+      a: `${s.tempF[0]}–${s.tempF[1]}°F (${Math.round(((s.tempF[0] - 32) * 5) / 9)}–${Math.round(
+        ((s.tempF[1] - 32) * 5) / 9
+      )}°C). Keep it steady; a thermometer is more reliable than a heater's dial.`,
+    },
     {
       q: `Do ${s.plural} need a heater?`,
       a: watts
@@ -103,10 +113,20 @@ export default function FishPage({ params }: PageProps) {
           <FishIcon species={s} large />
           <div>
             <div className="eyebrow">{CATEGORY_LABELS[s.category]}</div>
-            <h1>{titleCase(s.name)}: Tank Size, Tank Mates and Setup</h1>
+            <h1>{titleCase(s.name)}: Tank Size, How Many per Tank and Tank Mates</h1>
           </div>
         </div>
         <p className="lead">{s.summary}</p>
+        {firstFit ? (
+          <p className="quick-answer">
+            <strong>How many {s.plural} per tank:</strong>{" "}
+            {perTank
+              .filter((p) => p.max > 0)
+              .map((p) => `${p.max} in a ${p.tank.gallons}-gallon`)
+              .join(" · ")}
+            . These assume {s.plural} are the only species; add tank mates in the builder to check a mix.
+          </p>
+        ) : null}
       </div>
 
       <section className="sec" style={{ paddingTop: 18 }}>

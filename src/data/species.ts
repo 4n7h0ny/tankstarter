@@ -40,6 +40,11 @@ export interface Species {
   zone: "top" | "middle" | "bottom" | "all";
   /** Stocking weight per adult. */
   load: number;
+  /**
+   * Common "one per N gallons" guideline. Caps the single-species "how many per tank"
+   * answer, which bioload alone overstates for grazers and small schooling fish.
+   */
+  gallonsEach?: number;
   diet: Diet;
   /** Long, flowing fins that fin-nippers target. */
   longFins?: boolean;
@@ -83,7 +88,7 @@ export const SPECIES: Species[] = [
   {
     id: "neon-tetra", slug: "neon-tetra", name: "Neon tetra", plural: "neon tetras", scientific: "Paracheirodon innesi",
     category: "schooling", kind: "fish", adultInches: 1.5, minGallons: 10, tempF: [70, 79],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.9, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.9, gallonsEach: 1.5, diet: "micro-pellets",
     shrimpSafe: true, popular: true, colors: ["#d3e9fb", "#2b7fd1"],
     summary: "A small, peaceful schooling fish with a bright blue stripe. Keep at least six in a mature tank of 10 gallons or more.",
     careNotes: [
@@ -94,7 +99,7 @@ export const SPECIES: Species[] = [
   {
     id: "cardinal-tetra", slug: "cardinal-tetra", name: "Cardinal tetra", plural: "cardinal tetras", scientific: "Paracheirodon axelrodi",
     category: "schooling", kind: "fish", adultInches: 2, minGallons: 20, tempF: [75, 82],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.9, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.9, gallonsEach: 1.5, diet: "micro-pellets",
     shrimpSafe: true, colors: ["#fbd7d7", "#d63a3a"],
     summary: "Like a neon tetra with a full red stripe, and happier in warmer water. Keep six or more in 20 gallons or larger.",
     careNotes: ["Likes warmer water than neon tetras, which makes it a good match for angelfish and rams."],
@@ -102,7 +107,7 @@ export const SPECIES: Species[] = [
   {
     id: "ember-tetra", slug: "ember-tetra", name: "Ember tetra", plural: "ember tetras", scientific: "Hyphessobrycon amandae",
     category: "schooling", kind: "fish", adultInches: 0.8, minGallons: 10, tempF: [73, 82],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.4, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.4, gallonsEach: 1, diet: "micro-pellets",
     shrimpSafe: true, colors: ["#fde1c9", "#ee7b22"],
     summary: "A tiny orange schooling fish that suits small planted tanks. Keep six or more.",
     careNotes: ["Needs small food: crushed flakes or micro pellets."],
@@ -110,7 +115,7 @@ export const SPECIES: Species[] = [
   {
     id: "rummy-nose-tetra", slug: "rummy-nose-tetra", name: "Rummy-nose tetra", plural: "rummy-nose tetras", scientific: "Petitella rhodostoma",
     category: "schooling", kind: "fish", adultInches: 2, minGallons: 20, tempF: [75, 81],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.2, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.2, gallonsEach: 2, diet: "micro-pellets",
     shrimpSafe: true, colors: ["#fbd9d9", "#c93030"],
     summary: "A tight-schooling tetra with a red nose that fades when water quality drops. Keep six or more in 20 gallons or larger.",
     careNotes: ["Schools more tightly than most tetras, so it looks best in a longer tank."],
@@ -126,7 +131,7 @@ export const SPECIES: Species[] = [
   {
     id: "guppy", slug: "guppy", name: "Guppy", plural: "guppies", scientific: "Poecilia reticulata",
     category: "livebearer", kind: "fish", adultInches: 2, minGallons: 10, tempF: [72, 82],
-    minGroup: 3, temperament: "peaceful", zone: "top", load: 1.2, diet: "tropical-flakes",
+    minGroup: 3, temperament: "peaceful", zone: "top", load: 1.2, gallonsEach: 2, diet: "tropical-flakes",
     longFins: true, shrimpSafe: true, livebearer: true, popular: true, colors: ["#fde9c4", "#e59a12"],
     summary: "A colourful, hardy livebearer that suits beginners. Keep three or more in 10 gallons or larger.",
     careNotes: [
@@ -137,7 +142,7 @@ export const SPECIES: Species[] = [
   {
     id: "endler", slug: "endlers-livebearer", name: "Endler's livebearer", plural: "Endler's livebearers", scientific: "Poecilia wingei",
     category: "livebearer", kind: "fish", adultInches: 1.2, minGallons: 5, tempF: [72, 82],
-    minGroup: 3, temperament: "peaceful", zone: "top", load: 0.7, diet: "micro-pellets",
+    minGroup: 3, temperament: "peaceful", zone: "top", load: 0.7, gallonsEach: 1, diet: "micro-pellets",
     shrimpSafe: true, livebearer: true, colors: ["#dff3d0", "#4f9d1e"],
     summary: "A smaller relative of the guppy that works in tanks as small as 5 gallons. Keep three or more.",
     careNotes: ["Breeds as readily as guppies; a males-only group avoids fry."],
@@ -169,7 +174,7 @@ export const SPECIES: Species[] = [
   {
     id: "zebra-danio", slug: "zebra-danio", name: "Zebra danio", plural: "zebra danios", scientific: "Danio rerio",
     category: "schooling", kind: "fish", adultInches: 2, minGallons: 10, tempF: [64, 77],
-    minGroup: 6, temperament: "peaceful", zone: "top", load: 1.2, diet: "tropical-flakes",
+    minGroup: 6, temperament: "peaceful", zone: "top", load: 1.2, gallonsEach: 2, diet: "tropical-flakes",
     shrimpSafe: true, popular: true, colors: ["#dfe6f5", "#3a4f96"],
     summary: "A fast, hardy schooling fish that tolerates cooler water. Keep six or more.",
     careNotes: ["Very active; a longer tank suits it better than a tall one.", "Comfortable at room temperature in most homes."],
@@ -177,7 +182,7 @@ export const SPECIES: Species[] = [
   {
     id: "white-cloud", slug: "white-cloud-mountain-minnow", name: "White cloud minnow", plural: "white cloud minnows", scientific: "Tanichthys albonubes",
     category: "schooling", kind: "fish", adultInches: 1.5, minGallons: 10, tempF: [60, 72],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.8, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.8, gallonsEach: 1.5, diet: "micro-pellets",
     shrimpSafe: true, colors: ["#f6e3cf", "#b8642a"],
     summary: "A small coldwater schooling fish that usually needs no heater. Keep six or more.",
     careNotes: ["Prefers cool water, so don't mix it with tropical fish that need 76°F or more."],
@@ -185,7 +190,7 @@ export const SPECIES: Species[] = [
   {
     id: "harlequin-rasbora", slug: "harlequin-rasbora", name: "Harlequin rasbora", plural: "harlequin rasboras", scientific: "Trigonostigma heteromorpha",
     category: "schooling", kind: "fish", adultInches: 2, minGallons: 10, tempF: [73, 82],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.1, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.1, gallonsEach: 1.5, diet: "micro-pellets",
     shrimpSafe: true, colors: ["#f9dcd0", "#c8552d"],
     summary: "A calm, hardy schooling fish with a black triangle patch. Keep six or more.",
     careNotes: ["One of the most reliable schooling fish for a first community tank."],
@@ -193,7 +198,7 @@ export const SPECIES: Species[] = [
   {
     id: "chili-rasbora", slug: "chili-rasbora", name: "Chili rasbora", plural: "chili rasboras", scientific: "Boraras brigittae",
     category: "schooling", kind: "fish", adultInches: 0.8, minGallons: 5, tempF: [72, 82],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.3, diet: "micro-pellets",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 0.3, gallonsEach: 0.75, diet: "micro-pellets",
     shrimpSafe: true, lowFlow: true, colors: ["#fbd3d0", "#d02f2f"],
     summary: "A tiny red nano fish for small planted tanks. Keep six or more.",
     careNotes: ["Needs very small food and gentle flow.", "Easily outcompeted, so keep it with other tiny, calm species."],
@@ -201,7 +206,7 @@ export const SPECIES: Species[] = [
   {
     id: "cherry-barb", slug: "cherry-barb", name: "Cherry barb", plural: "cherry barbs", scientific: "Puntius titteya",
     category: "schooling", kind: "fish", adultInches: 2, minGallons: 20, tempF: [73, 81],
-    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.3, diet: "tropical-flakes",
+    minGroup: 6, temperament: "peaceful", zone: "middle", load: 1.3, gallonsEach: 2, diet: "tropical-flakes",
     shrimpSafe: true, colors: ["#fbd4d4", "#c7362f"],
     summary: "The peaceful barb. Males turn deep red. Keep six or more in 20 gallons or larger.",
     careNotes: ["Unlike tiger barbs, cherry barbs rarely nip fins."],
@@ -217,7 +222,7 @@ export const SPECIES: Species[] = [
   {
     id: "bronze-cory", slug: "corydoras", name: "Corydoras catfish", plural: "corydoras", scientific: "Corydoras aeneus and similar",
     category: "bottom", kind: "fish", adultInches: 2.5, minGallons: 20, tempF: [72, 79],
-    minGroup: 6, temperament: "peaceful", zone: "bottom", load: 1.3, diet: "sinking-wafers",
+    minGroup: 6, temperament: "peaceful", zone: "bottom", load: 1.3, gallonsEach: 2.5, diet: "sinking-wafers",
     shrimpSafe: true, prefersSand: true, popular: true, colors: ["#e3ddd3", "#7b6a55"],
     summary: "A peaceful bottom-dwelling catfish for community tanks. Keep six or more of the same species in 20 gallons or larger.",
     careNotes: [
@@ -228,7 +233,7 @@ export const SPECIES: Species[] = [
   {
     id: "pygmy-cory", slug: "pygmy-corydoras", name: "Pygmy corydoras", plural: "pygmy corydoras", scientific: "Corydoras pygmaeus",
     category: "bottom", kind: "fish", adultInches: 1, minGallons: 10, tempF: [72, 79],
-    minGroup: 6, temperament: "peaceful", zone: "bottom", load: 0.5, diet: "sinking-wafers",
+    minGroup: 6, temperament: "peaceful", zone: "bottom", load: 0.5, gallonsEach: 1.5, diet: "sinking-wafers",
     shrimpSafe: true, prefersSand: true, colors: ["#e6e1d8", "#8d7d68"],
     summary: "A one-inch corydoras that fits a 10-gallon tank. Keep six or more.",
     careNotes: ["Often swims in midwater with small tetras and rasboras."],
@@ -247,7 +252,7 @@ export const SPECIES: Species[] = [
   {
     id: "otocinclus", slug: "otocinclus", name: "Otocinclus", plural: "otocinclus", scientific: "Otocinclus sp.",
     category: "bottom", kind: "fish", adultInches: 2, minGallons: 20, tempF: [72, 79],
-    minGroup: 6, temperament: "peaceful", zone: "all", load: 0.9, diet: "algae-wafers",
+    minGroup: 6, temperament: "peaceful", zone: "all", load: 0.9, gallonsEach: 2.5, diet: "algae-wafers",
     shrimpSafe: true, colors: ["#e8e3d6", "#6f6a4c"],
     summary: "A small algae grazer for planted tanks. Keep a group in a mature tank of 20 gallons or larger.",
     careNotes: ["Add only to an established tank with algae to graze; it often starves in new tanks."],
@@ -255,7 +260,7 @@ export const SPECIES: Species[] = [
   {
     id: "kuhli-loach", slug: "kuhli-loach", name: "Kuhli loach", plural: "kuhli loaches", scientific: "Pangio kuhlii",
     category: "bottom", kind: "fish", adultInches: 4, minGallons: 20, tempF: [75, 82],
-    minGroup: 5, temperament: "peaceful", zone: "bottom", load: 1.2, diet: "sinking-wafers",
+    minGroup: 5, temperament: "peaceful", zone: "bottom", load: 1.2, gallonsEach: 2.5, diet: "sinking-wafers",
     shrimpSafe: true, prefersSand: true, colors: ["#f6e0c6", "#a45a1d"],
     summary: "An eel-shaped, shy bottom dweller that is most active at night. Keep five or more in 20 gallons or larger.",
     careNotes: ["Burrows, so use sand.", "Can squeeze through small gaps; cover filter intakes and use a tight lid."],
@@ -332,7 +337,7 @@ export const SPECIES: Species[] = [
   {
     id: "amano-shrimp", slug: "amano-shrimp", name: "Amano shrimp", plural: "Amano shrimp", scientific: "Caridina multidentata",
     category: "invertebrate", kind: "shrimp", adultInches: 2, minGallons: 10, tempF: [68, 80],
-    minGroup: 3, temperament: "peaceful", zone: "bottom", load: 0.3, diet: "shrimp-food",
+    minGroup: 3, temperament: "peaceful", zone: "bottom", load: 0.3, gallonsEach: 2, diet: "shrimp-food",
     shrimpSafe: true, colors: ["#e4ecdf", "#6f8a5c"],
     summary: "A larger, clear shrimp known as one of the best algae eaters. Keep three or more.",
     careNotes: ["Bigger than cherry shrimp, so it is safer with small community fish.", "Will not breed in fresh water."],
@@ -340,7 +345,7 @@ export const SPECIES: Species[] = [
   {
     id: "nerite-snail", slug: "nerite-snail", name: "Nerite snail", plural: "nerite snails", scientific: "Neritina sp.",
     category: "invertebrate", kind: "snail", adultInches: 1, minGallons: 5, tempF: [72, 80],
-    minGroup: 1, temperament: "peaceful", zone: "all", load: 0.4, diet: "algae-wafers",
+    minGroup: 1, temperament: "peaceful", zone: "all", load: 0.4, gallonsEach: 5, diet: "algae-wafers",
     shrimpSafe: true, colors: ["#efe6cf", "#8a6b1f"],
     summary: "An algae-eating snail that can't reproduce in fresh water, so it won't overrun the tank.",
     careNotes: ["Climbs out of open tanks, so use a lid.", "Lays small white eggs on hard surfaces that never hatch in fresh water."],
@@ -348,7 +353,7 @@ export const SPECIES: Species[] = [
   {
     id: "mystery-snail", slug: "mystery-snail", name: "Mystery snail", plural: "mystery snails", scientific: "Pomacea bridgesii",
     category: "invertebrate", kind: "snail", adultInches: 2, minGallons: 5, tempF: [68, 82],
-    minGroup: 1, temperament: "peaceful", zone: "all", load: 1.5, diet: "algae-wafers",
+    minGroup: 1, temperament: "peaceful", zone: "all", load: 1.5, gallonsEach: 5, diet: "algae-wafers",
     shrimpSafe: true, colors: ["#fbe9b8", "#d6a40f"],
     summary: "A large, active snail in gold, blue and purple. One fits a tank of 5 gallons or larger.",
     careNotes: ["Produces more waste than its size suggests.", "Needs calcium in the water or diet to keep its shell healthy."],

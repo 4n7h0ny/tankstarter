@@ -37,6 +37,11 @@ export default function HowItWorksPage() {
           is shown as good, 90 to 100% as full, and anything above as overstocked.
         </p>
         <p>
+          The &ldquo;how many per tank&rdquo; numbers on each fish page are also capped at a common
+          one-per-so-many-gallons guideline for that species (for example, one nerite or mystery snail
+          per 5 gallons), because waste load alone overstates how many small grazers a tank can feed.
+        </p>
+        <p>
           This is a rule of thumb. Real capacity also depends on filtration, live plants, how often
           you change water and how much you feed.
         </p>

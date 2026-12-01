@@ -5,9 +5,9 @@ import { VolumeCalculator } from "@/components/Calculators";
 import { TANKS } from "@/data/tanks";
 
 export const metadata: Metadata = {
-  title: "Fish Tank Volume Calculator (Gallons from Inches) | TankStarter",
+  title: "Aquarium Volume Calculator: Gallons or Liters | TankStarter",
   description:
-    "Work out how many gallons a rectangular aquarium holds from its length, width and height, plus the real water volume and weight.",
+    "Work out how many gallons or liters a rectangular fish tank holds from its length, width and height in inches or cm, plus the real water volume and weight.",
   alternates: { canonical: "/calculators/tank-volume" },
 };
 
@@ -20,7 +20,8 @@ export default function TankVolumePage() {
       <div className="page-head">
         <h1>Fish Tank Volume Calculator</h1>
         <p className="lead">
-          Measure the inside of a rectangular tank in inches to find how many gallons it holds.
+          Measure the inside of a rectangular tank in inches or centimeters to find how many gallons or
+          liters it holds.
         </p>
       </div>
       <section className="sec" style={{ paddingTop: 18 }}>

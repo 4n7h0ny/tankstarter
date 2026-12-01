@@ -47,33 +47,60 @@ function BuyLink({ query, children }: { query: string; children: React.ReactNode
 }
 
 export function VolumeCalculator() {
+  const [unit, setUnit] = useState<"in" | "cm">("in");
   const [length, setLength] = useState(20);
   const [width, setWidth] = useState(10);
   const [height, setHeight] = useState(12);
   const valid = length > 0 && width > 0 && height > 0;
-  const gallons = valid ? (length * width * height) / CUBIC_INCHES_PER_GALLON : 0;
+  const cubicInches = valid ? length * width * height * (unit === "cm" ? 1 / 16.387 : 1) : 0;
+  const gallons = cubicInches / CUBIC_INCHES_PER_GALLON;
+  const liters = gallons * 3.785;
   // Substrate, decor and the gap below the rim typically take up about 10-15%
   const working = gallons * 0.87;
 
+  const switchUnit = (next: "in" | "cm") => {
+    if (next === unit) return;
+    const factor = next === "cm" ? 2.54 : 1 / 2.54;
+    const convert = (n: number) => Math.round(n * factor * 10) / 10;
+    setLength(convert(length));
+    setWidth(convert(width));
+    setHeight(convert(height));
+    setUnit(next);
+  };
+
   return (
     <div className="card">
+      <div className="tabs" role="group" aria-label="Units">
+        <button type="button" aria-pressed={unit === "in"} onClick={() => switchUnit("in")}>
+          Inches → gallons
+        </button>
+        <button type="button" aria-pressed={unit === "cm"} onClick={() => switchUnit("cm")}>
+          Centimeters → liters
+        </button>
+      </div>
       <div className="fields" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-        <NumberField label="Length (in)" value={length} onChange={setLength} />
-        <NumberField label="Width (in)" value={width} onChange={setWidth} />
-        <NumberField label="Height (in)" value={height} onChange={setHeight} />
+        <NumberField label={`Length (${unit})`} value={length} onChange={setLength} step={0.1} />
+        <NumberField label={`Width (${unit})`} value={width} onChange={setWidth} step={0.1} />
+        <NumberField label={`Height (${unit})`} value={height} onChange={setHeight} step={0.1} />
       </div>
       <div className="result" aria-live="polite">
         {valid ? (
           <>
-            <div className="big">{gallons.toFixed(1)} gallons</div>
+            <div className="big">
+              {unit === "cm" ? `${liters.toFixed(1)} liters` : `${gallons.toFixed(1)} gallons`}
+            </div>
             <p>
-              About {working.toFixed(1)} gallons of actual water once substrate, decor and the gap
-              below the rim are counted. The water alone weighs about{" "}
-              {Math.round(working * LBS_PER_GALLON)} lbs.
+              That is {unit === "cm" ? `${gallons.toFixed(1)} US gallons` : `${liters.toFixed(1)} liters`}. About{" "}
+              {unit === "cm" ? `${(working * 3.785).toFixed(1)} liters` : `${working.toFixed(1)} gallons`} of actual
+              water once substrate, decor and the gap below the rim are counted. The water alone weighs about{" "}
+              {unit === "cm"
+                ? `${Math.round(working * 3.785)} kg`
+                : `${Math.round(working * LBS_PER_GALLON)} lbs`}
+              .
             </p>
           </>
         ) : (
-          <p>Enter all three inside measurements in inches.</p>
+          <p>Enter all three inside measurements.</p>
         )}
       </div>
     </div>

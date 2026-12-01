@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/react";
 import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.domain),
   title: "Aquarium Setup Planner & Stocking Checker | TankStarter",
   description:
-    "Free freshwater tank planner: pick a tank size and fish, check they fit and get along, and get a shopping list with the heater, filter and supplies sized for that tank.",
+    "Free fish tank planner: pick a tank size and fish, check they fit and get along, and get a shopping list with the heater and filter sized for it.",
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main>{children}</main>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );

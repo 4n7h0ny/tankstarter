@@ -63,6 +63,7 @@ nav.sub a { text-decoration: none; }
 .page-head { padding: 22px 0 6px; }
 .page-head h1 { font-size: clamp(28px, 5.6vw, 42px); margin-top: 8px; max-width: 24ch; }
 .page-head p.lead { margin: 12px 0 0; color: var(--ink-soft); max-width: 64ch; font-size: 16.5px; }
+.quick-answer { margin: 14px 0 0; max-width: 72ch; background: var(--aqua); border: 1px solid var(--aqua-deep); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: #24434c; }
 .crumbs { font-size: 13px; color: var(--ink-soft); padding-top: 16px; }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { color: var(--teal); text-decoration: underline; }

@@ -185,7 +185,8 @@ export function isCompatible(gallons: number, stock: Stock): boolean {
 export function maxAloneIn(species: Species, gallons: number): number {
   if (gallons < species.minGallons) return 0;
   const byLoad = Math.floor((capacityFor(gallons) * 0.9) / species.load);
-  const limited = species.maxPerTank ? Math.min(byLoad, species.maxPerTank) : byLoad;
+  const byGuideline = species.gallonsEach ? Math.floor(gallons / species.gallonsEach) : byLoad;
+  const limited = Math.min(byLoad, byGuideline, species.maxPerTank ?? Infinity);
   // Colony animals with almost no load are capped at a sensible starting number
   const capped = species.load < 0.2 ? Math.min(limited, gallons * 4) : limited;
   return capped >= species.minGroup ? capped : 0;
