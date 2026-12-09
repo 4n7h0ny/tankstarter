@@ -1,4 +1,4 @@
-import { Diet } from "@/data/species";
+import { Diet, Species } from "@/data/species";
 import { TANK_BY_GALLONS } from "@/data/tanks";
 import { Analysis } from "@/lib/stocking";
 
@@ -187,4 +187,58 @@ export function buildShoppingList(gallons: number, analysis: Analysis, roomTemp:
   ];
 
   return { equipment, supplies, heaterWatts: watts, filterGph };
+}
+
+export interface QuickPick {
+  label: string;
+  why: string;
+  amazonQuery: string;
+}
+
+/**
+ * The few things a visitor researching one species most likely needs to buy, shown
+ * near the top of its page. Ordered by relevance; callers take the first three.
+ */
+export function quickPicksFor(s: Species): QuickPick[] {
+  const picks: QuickPick[] = [
+    { label: FOOD[s.diet].name, why: `What ${s.plural} eat day to day.`, amazonQuery: FOOD[s.diet].query },
+  ];
+  if (s.kind === "snail") {
+    picks.push(
+      { label: "Calcium for snail shells", why: "Cuttlebone or a calcium supplement keeps shells from thinning and cracking.", amazonQuery: "cuttlebone aquarium snail calcium supplement" },
+      { label: "Tight-fitting aquarium lid", why: "Snails climb out of open tanks, especially at night.", amazonQuery: "aquarium glass lid" }
+    );
+  }
+  if (s.kind === "shrimp") {
+    picks.push(
+      { label: "Shrimp-safe sponge filter", why: "Won't pull in baby shrimp the way a normal filter intake can.", amazonQuery: "aquarium sponge filter shrimp safe" },
+      { label: "Shrimp mineral supplement", why: "Helps shrimp molt cleanly in soft tap water.", amazonQuery: "shrimp mineral supplement aquarium" }
+    );
+  }
+  if (s.prefersSand) {
+    picks.push({ label: "Aquarium sand", why: `Soft sand protects ${s.plural} as they dig and sift.`, amazonQuery: "aquarium sand substrate" });
+  }
+  if (s.kind === "fish" && s.lowFlow) {
+    picks.push({ label: "Gentle sponge filter", why: `${s.name} prefers calm water over strong filter current.`, amazonQuery: "aquarium sponge filter air pump" });
+  }
+  if (s.tempF[0] >= 74) {
+    picks.push({ label: "Adjustable aquarium heater", why: `${s.name} needs ${s.tempF[0]}–${s.tempF[1]}°F, warmer than most rooms.`, amazonQuery: "adjustable aquarium heater" });
+  }
+  if (s.speciesOnly) {
+    picks.push({ label: "Oversized filter", why: `${s.name} produces heavy waste, so filter for a bigger tank than you have.`, amazonQuery: "hang on back aquarium filter large" });
+  }
+  picks.push(
+    { label: "Water conditioner", why: "Makes tap water safe before it goes in the tank.", amazonQuery: "aquarium water conditioner dechlorinator" },
+    { label: "Liquid water test kit", why: "The only way to know the tank is safe for new fish.", amazonQuery: "freshwater aquarium master test kit liquid" }
+  );
+  return picks.slice(0, 3);
+}
+
+/** Tank, kit and stand searches for one tank size, shown near the top of its page. */
+export function tankPicksFor(gallons: number): QuickPick[] {
+  return [
+    { label: `${gallons}-gallon starter kit`, why: "Tank, filter and light in one box; often the cheapest way to start.", amazonQuery: `${gallons} gallon aquarium kit with filter and light` },
+    { label: `${gallons}-gallon glass tank only`, why: "If you already have equipment or want to choose your own.", amazonQuery: `${gallons} gallon glass aquarium tank` },
+    { label: `Stand for a ${gallons}-gallon tank`, why: "Rated for the full weight, which most furniture isn't.", amazonQuery: `${gallons} gallon aquarium stand` },
+  ];
 }

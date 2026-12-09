@@ -64,6 +64,15 @@ nav.sub a { text-decoration: none; }
 .page-head h1 { font-size: clamp(28px, 5.6vw, 42px); margin-top: 8px; max-width: 24ch; }
 .page-head p.lead { margin: 12px 0 0; color: var(--ink-soft); max-width: 64ch; font-size: 16.5px; }
 .quick-answer { margin: 14px 0 0; max-width: 72ch; background: var(--aqua); border: 1px solid var(--aqua-deep); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: #24434c; }
+.picks { margin: 16px 0 4px; max-width: 980px; }
+.picks h2 { font-size: 19px; margin-bottom: 10px; }
+.picks-grid { display: grid; gap: 10px; }
+.pick { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.pick strong { font-size: 15px; grid-column: 1; }
+.pick > span { font-size: 13px; color: var(--ink-soft); grid-column: 1; }
+.pick .buy { grid-column: 2; grid-row: 1 / span 2; margin: 0; width: auto; padding: 9px 12px; font-size: 13.5px; white-space: nowrap; }
+.picks .disclosure { margin-top: 8px; }
+@media (min-width: 760px) { .picks-grid { grid-template-columns: repeat(3, 1fr); } .pick { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 14px; } .pick .buy { margin-top: auto; width: 100%; } }
 .crumbs { font-size: 13px; color: var(--ink-soft); padding-top: 16px; }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { color: var(--teal); text-decoration: underline; }

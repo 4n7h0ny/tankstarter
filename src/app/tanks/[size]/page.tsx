@@ -4,9 +4,10 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Blueprint from "@/components/Blueprint";
 import JsonLd from "@/components/JsonLd";
+import QuickPicks from "@/components/QuickPicks";
 import { SPECIES, SPECIES_BY_ID } from "@/data/species";
 import { TANKS } from "@/data/tanks";
-import { buildShoppingList, substrateLbsFor } from "@/lib/equipment";
+import { buildShoppingList, substrateLbsFor, tankPicksFor } from "@/lib/equipment";
 import { breadcrumbJsonLd, faqJsonLd, pageTitle } from "@/lib/seo";
 import { analyze, encodeTank, maxAloneIn, stockFromPairs } from "@/lib/stocking";
 
@@ -96,6 +97,7 @@ export default function TankSizePage({ params }: PageProps) {
           {cm(H)} cm), length × width × height. Holds {g} US gallons ({liters} liters) and weighs about{" "}
           {tank.filledLbs} lbs when full.
         </p>
+        <QuickPicks title={`Shopping for a ${g}-gallon tank?`} picks={tankPicksFor(g)} />
         <p className="lead">{tank.intro}</p>
       </div>
 

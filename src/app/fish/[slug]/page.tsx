@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import Blueprint from "@/components/Blueprint";
 import FishIcon from "@/components/FishIcon";
 import JsonLd from "@/components/JsonLd";
+import QuickPicks from "@/components/QuickPicks";
 import { CATEGORY_LABELS, SPECIES, Species } from "@/data/species";
 import { TANKS } from "@/data/tanks";
-import { heaterWattsFor } from "@/lib/equipment";
+import { heaterWattsFor, quickPicksFor } from "@/lib/equipment";
 import { breadcrumbJsonLd, faqJsonLd, pageTitle } from "@/lib/seo";
 import { analyze, encodeTank, maxAloneIn, tankMatesFor } from "@/lib/stocking";
 
@@ -27,16 +28,15 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: PageProps): Metadata {
   const s = SPECIES.find((x) => x.slug === params.slug);
   if (!s) return {};
-  const fits = TANKS.map((t) => ({ g: t.gallons, max: maxAloneIn(s, t.gallons) })).filter((f) => f.max > 0);
-  const examples = fits
+  const sizes = TANKS.filter((t) => maxAloneIn(s, t.gallons) > 0)
     .slice(0, 3)
-    .map((f) => `${f.max} in ${f.g} gal`)
-    .join(", ");
+    .map((t) => t.gallons);
+  const sizeList = sizes.length ? `${sizes.slice(0, -1).join(", ")}${sizes.length > 1 ? " or " : ""}${sizes[sizes.length - 1]}` : "";
   return {
     title: pageTitle(`${titleCase(s.name)} Tank Size: How Many per Tank & Tank Mates`),
-    description: `How many ${s.plural} per tank: ${examples || `needs ${s.minGallons}+ gallons`}. ${
-      s.tempF[0]
-    }–${s.tempF[1]}°F${s.minGroup > 1 ? `, groups of ${s.minGroup}+` : ""}, tank mates and a sized setup list.`,
+    description: sizeList
+      ? `How many ${s.plural} fit a ${sizeList} gallon tank, the ${s.tempF[0]}–${s.tempF[1]}°F they need, safe tank mates, and what to buy before you bring them home.`
+      : `${titleCase(s.name)} needs a ${s.minGallons}+ gallon tank at ${s.tempF[0]}–${s.tempF[1]}°F. Safe tank mates and what to buy before you bring them home.`,
     alternates: { canonical: `/fish/${s.slug}` },
   };
 }
@@ -127,6 +127,7 @@ export default function FishPage({ params }: PageProps) {
             . These assume {s.plural} are the only species; add tank mates in the builder to check a mix.
           </p>
         ) : null}
+        <QuickPicks title={`What you'll need for ${s.plural}`} picks={quickPicksFor(s)} />
       </div>
 
       <section className="sec" style={{ paddingTop: 18 }}>
