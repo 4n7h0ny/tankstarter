@@ -192,6 +192,38 @@ export function maxAloneIn(species: Species, gallons: number): number {
   return capped >= species.minGroup ? capped : 0;
 }
 
+/** The single-species limit for a tank, with a one-sentence reason a keeper can check. */
+export function explainMaxAlone(species: Species, gallons: number): { max: number; reason: string } {
+  const max = maxAloneIn(species, gallons);
+  const plural = species.plural.charAt(0).toUpperCase() + species.plural.slice(1);
+  if (gallons < species.minGallons) {
+    return {
+      max: 0,
+      reason: `${plural} need a tank of at least ${species.minGallons} gallons${
+        species.minGroup > 1 ? `, because they should be kept in a group of ${species.minGroup} or more` : ""
+      }.`,
+    };
+  }
+  if (max === 0) {
+    return { max: 0, reason: `A healthy group of ${species.minGroup} would overstock a tank this size.` };
+  }
+  if (species.maxPerTank && max >= species.maxPerTank) {
+    return { max, reason: species.maxReason ?? `Keep at most ${species.maxPerTank} per tank.` };
+  }
+  const byLoad = Math.floor((capacityFor(gallons) * 0.9) / species.load);
+  const each = species.gallonsEach;
+  const group = species.minGroup > 1 ? ` Keep at least ${species.minGroup} together.` : "";
+  if (each && Math.floor(gallons / each) <= byLoad) {
+    const rule =
+      each < 1 ? "a little more than one per gallon" : each === 1 ? "about one per gallon" : `about one per ${each} gallons`;
+    return { max, reason: `These numbers follow the common guideline of ${rule} for ${species.plural}.${group}` };
+  }
+  return {
+    max,
+    reason: `These numbers keep the tank at about 90% of its stocking capacity, which leaves a margin for water quality.${group}`,
+  };
+}
+
 /** Species that can share a tank with the given one without any warnings. */
 export function tankMatesFor(species: Species, all: Species[]): Species[] {
   return all.filter((other) => {

@@ -31,7 +31,7 @@ export default function HomePage() {
       <JsonLd data={faqJsonLd(FAQS)} />
       <div className="wrap">
         <div className="hero">
-          <div className="eyebrow">Free freshwater tank planner</div>
+          <div className="eyebrow">Free aquarium stocking calculator</div>
           <h1>
             Plan your tank. Get the <em>exact shopping list.</em>
           </h1>

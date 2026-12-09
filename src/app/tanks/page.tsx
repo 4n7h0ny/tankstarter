@@ -5,7 +5,7 @@ import { TANKS } from "@/data/tanks";
 import { heaterWattsFor, substrateLbsFor } from "@/lib/equipment";
 
 export const metadata: Metadata = {
-  title: "Fish Tank Sizes: Dimensions, Weight & Setup Guides | TankStarter",
+  title: "Fish Tank Sizes: What Fits, Dimensions & Setup | TankStarter",
   description:
     "Compare standard aquarium sizes from 5 to 75 gallons: dimensions, filled weight, heater wattage and substrate, with a setup guide for each.",
   alternates: { canonical: "/tanks" },

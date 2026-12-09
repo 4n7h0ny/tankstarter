@@ -10,7 +10,7 @@ import { CATEGORY_LABELS, SPECIES, Species } from "@/data/species";
 import { TANKS } from "@/data/tanks";
 import { heaterWattsFor, quickPicksFor } from "@/lib/equipment";
 import { breadcrumbJsonLd, faqJsonLd, pageTitle } from "@/lib/seo";
-import { analyze, encodeTank, maxAloneIn, tankMatesFor } from "@/lib/stocking";
+import { analyze, encodeTank, explainMaxAlone, maxAloneIn, tankMatesFor } from "@/lib/stocking";
 
 interface PageProps {
   params: { slug: string };
@@ -56,6 +56,14 @@ export default function FishPage({ params }: PageProps) {
   const mates = tankMatesFor(s, SPECIES);
   const avoid = SPECIES.filter((o) => o.id !== s.id && !mates.includes(o));
   const perTank = TANKS.map((t) => ({ tank: t, max: maxAloneIn(s, t.gallons) }));
+  // People search "30 gallon" as often as "29 gallon"; the two stock the same
+  const perTankAnswers = TANKS.map((t) => ({
+    tank: t,
+    label: t.gallons === 29 ? "29 or 30-gallon" : `${t.gallons}-gallon`,
+    ...explainMaxAlone(s, t.gallons),
+  }));
+  const fitReason = perTankAnswers.find((p) => p.max > 0);
+  const tooSmall = perTankAnswers.find((p) => p.max === 0);
   const watts = heaterWattsFor(homeTank.gallons, analysis.targetTemp, ROOM_TEMP);
   const one = s.name.toLowerCase();
   const firstFit = perTank.find((p) => p.max > 0);
@@ -67,15 +75,6 @@ export default function FishPage({ params }: PageProps) {
         s.minGroup > 1 ? ` for a group of ${s.minGroup}` : ""
       }. A larger tank is more stable and gives you more choice of tank mates.`,
     },
-    ...perTank
-      .filter((p) => p.max > 0 && [5, 10, 20, 29, 40].includes(p.tank.gallons))
-      .slice(0, 3)
-      .map((p) => ({
-        q: `How many ${s.plural} can I keep in a ${p.tank.gallons}-gallon tank?`,
-        a: `Up to about ${p.max} if they are the only species in the tank. ${
-          s.maxPerTank === 1 ? s.maxReason : "Fewer if you add other fish."
-        }`,
-      })),
     {
       q: `What temperature do ${s.plural} need?`,
       a: `${s.tempF[0]}–${s.tempF[1]}°F (${Math.round(((s.tempF[0] - 32) * 5) / 9)}–${Math.round(
@@ -98,7 +97,18 @@ export default function FishPage({ params }: PageProps) {
 
   return (
     <div className="wrap">
-      <JsonLd data={faqJsonLd(faqs)} />
+      <JsonLd
+        data={faqJsonLd([
+          ...perTankAnswers
+            .filter((p) => p.max > 0)
+            .slice(0, 3)
+            .map((p) => ({
+            q: `How many ${s.plural} in a ${p.label} tank?`,
+            a: p.max > 0 ? `Up to ${p.max}. ${p.reason}` : `None. ${p.reason}`,
+          })),
+          ...faqs,
+        ])}
+      />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Fish guides", path: "/fish" },
@@ -168,26 +178,36 @@ export default function FishPage({ params }: PageProps) {
 
       <section className="sec">
         <h2>How many {s.plural} per tank size</h2>
-        <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
-          The most you could keep if {s.plural} were the only species. Open a size in the builder
-          to add tank mates.
+        <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px", maxWidth: "70ch" }}>
+          {fitReason ? `${fitReason.reason} ` : ""}
+          {tooSmall ? `${tooSmall.reason} ` : ""}
+          They assume {s.plural} are the only species in the tank; open a size in the
+          builder to add tank mates.
         </p>
         <div className="table-wrap">
           <table className="data">
             <thead>
               <tr>
-                <th>Tank</th>
-                <th>{s.name}, kept alone</th>
+                <th>Tank size</th>
+                <th>How many {s.plural}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {perTank.map(({ tank, max }) => (
+              {perTankAnswers.map(({ tank, label, max }) => (
                 <tr key={tank.slug}>
                   <td>
-                    <Link href={`/tanks/${tank.slug}`}>{tank.label}</Link>
+                    <Link href={`/tanks/${tank.slug}`}>{label} tank</Link>
                   </td>
-                  <td>{max > 0 ? <strong>Up to {max}</strong> : `Too small (needs ${s.minGallons}+ gal)`}</td>
+                  <td>
+                    {max > 0 ? (
+                      <strong>
+                        Up to {max} {max === 1 ? one : s.plural}
+                      </strong>
+                    ) : (
+                      "None: too small"
+                    )}
+                  </td>
                   <td>
                     {max > 0 && (
                       <Link href={`/?${encodeTank(tank.gallons, { [s.id]: Math.min(max, Math.max(starterCount(s), 1)) }, ROOM_TEMP)}#builder`}>

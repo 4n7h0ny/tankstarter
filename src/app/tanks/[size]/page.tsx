@@ -6,7 +6,7 @@ import Blueprint from "@/components/Blueprint";
 import JsonLd from "@/components/JsonLd";
 import QuickPicks from "@/components/QuickPicks";
 import { SPECIES, SPECIES_BY_ID } from "@/data/species";
-import { TANKS } from "@/data/tanks";
+import { TANKS, TankSize } from "@/data/tanks";
 import { buildShoppingList, substrateLbsFor, tankPicksFor } from "@/lib/equipment";
 import { breadcrumbJsonLd, faqJsonLd, pageTitle } from "@/lib/seo";
 import { analyze, encodeTank, maxAloneIn, stockFromPairs } from "@/lib/stocking";
@@ -21,12 +21,32 @@ export function generateStaticParams() {
   return TANKS.map((t) => ({ size: t.slug }));
 }
 
+/** "6 neon tetras, 5 cherry shrimp and 1 nerite snail" */
+function describeStock(gallons: number, pairs: [string, number][]): string {
+  const parts = analyze(gallons, stockFromPairs(pairs)).picks.map(
+    (p) => `${p.count} ${p.count === 1 ? p.species.name.toLowerCase() : p.species.plural}`
+  );
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+}
+
+/** Popular species that fit, as "6 neon tetras, 5 guppies or 3 platies". */
+function popularFits(tank: TankSize): string {
+  // Schooling and group fish only: "1 betta" is true of every tank and says nothing about size
+  const candidates = SPECIES.filter((s) => s.kind === "fish" && !s.maxPerTank);
+  const fits = [...candidates.filter((s) => s.popular), ...candidates.filter((s) => !s.popular)]
+    .map((s) => ({ s, max: maxAloneIn(s, tank.gallons) }))
+    .filter((f) => f.max > 0)
+    .slice(0, 3)
+    .map((f) => `${f.max} ${f.max === 1 ? f.s.name.toLowerCase() : f.s.plural}`);
+  return fits.length > 1 ? `${fits.slice(0, -1).join(", ")} or ${fits[fits.length - 1]}` : fits[0] ?? "";
+}
+
 export function generateMetadata({ params }: PageProps): Metadata {
   const tank = TANKS.find((t) => t.slug === params.size);
   if (!tank) return {};
   return {
-    title: pageTitle(`${tank.gallons} Gallon Fish Tank Dimensions, Weight & Setup`),
-    description: `A standard ${tank.gallons}-gallon tank is ${tank.dims[0]} × ${tank.dims[1]} × ${tank.dims[2]} inches and weighs about ${tank.filledLbs} lbs full. Heater, filter and substrate sizes, plus stocking ideas.`,
+    title: pageTitle(`${tank.gallons} Gallon Fish Tank: Best Fish, Stocking Ideas & Setup`),
+    description: `Best fish for a ${tank.gallons}-gallon tank, with ${tank.ideas.length} stocking ideas that pass compatibility checks, how many of each fish it holds, and the heater, filter and supplies to buy.`,
     alternates: { canonical: `/tanks/${tank.slug}` },
   };
 }
@@ -50,16 +70,34 @@ export default function TankSizePage({ params }: PageProps) {
   const liters = Math.round(g * 3.785);
   const faqs = [
     {
-      q: `What are the dimensions of a ${g}-gallon fish tank?`,
-      a: `A standard ${g}-gallon glass tank is ${L} inches long, ${W} inches wide and ${H} inches tall (${cm(L)} × ${cm(W)} × ${cm(H)} cm). Sizes vary by about an inch between makers, so measure before buying a stand or lid.`,
+      q: `What are the best fish for a ${g}-gallon tank?`,
+      a: `Good options include ${fits
+        .filter((f) => f.species.kind === "fish")
+        .slice(0, 6)
+        .map((f) => f.species.plural)
+        .join(", ")}. One combination that passes our compatibility checks is ${describeStock(g, tank.ideas[0].stock)}.`,
     },
     {
       q: `How many fish can I put in a ${g}-gallon tank?`,
-      a: `It depends on the fish. As examples, a ${g}-gallon tank comfortably holds ${fits
-        .filter((f) => f.species.popular)
-        .slice(0, 3)
-        .map((f) => `${f.max} ${f.max === 1 ? f.species.name.toLowerCase() : f.species.plural}`)
-        .join(", or ")} if kept alone. Mixed tanks hold fewer of each. The builder shows the stocking level for any combination.`,
+      a: `It depends on the fish. As examples, a ${g}-gallon tank comfortably holds ${popularFits(
+        tank
+      )} if kept as the only species. Mixed tanks hold fewer of each. The builder shows the stocking level for any combination.`,
+    },
+    {
+      q: `What do I need to set up a ${g}-gallon fish tank?`,
+      a: `The tank, a filter rated for at least ${list.filterGph} gallons per hour, ${
+        list.heaterWatts ? `a ${list.heaterWatts}-watt heater for tropical fish, ` : ""
+      }about ${substrateLbsFor(g)} lbs of gravel or sand, a light and lid, water conditioner, a test kit, a thermometer and a gravel vacuum. Let the tank cycle for a few weeks before adding fish.`,
+    },
+    {
+      q: `What are the dimensions of a ${g}-gallon fish tank?`,
+      a: `A standard ${g}-gallon glass tank is ${L} inches long, ${W} inches wide and ${H} inches tall (${cm(L)} × ${cm(W)} × ${cm(H)} cm). ${
+        tank.variantNote ? `${tank.variantNote} ` : ""
+      }Sizes vary by about an inch between makers, so measure before buying a stand or lid.`,
+    },
+    {
+      q: `How much does a ${g}-gallon fish tank weigh?`,
+      a: `About ${tank.emptyLbs} pounds empty and about ${tank.filledLbs} pounds when filled with water, substrate and equipment. Water alone weighs about 8.3 pounds per gallon.`,
     },
     {
       q: `What size heater does a ${g}-gallon tank need?`,
@@ -70,10 +108,6 @@ export default function TankSizePage({ params }: PageProps) {
     {
       q: `What size filter does a ${g}-gallon tank need?`,
       a: `Look for a filter rated for at least ${list.filterGph} gallons per hour, which turns the tank over about ${Math.round(list.filterGph / g)} times an hour. Go higher for messy fish such as goldfish or plecos.`,
-    },
-    {
-      q: `How much does a ${g}-gallon tank weigh?`,
-      a: `About ${tank.filledLbs} pounds when filled with water, substrate and equipment. Standard dimensions are ${tank.dims[0]} × ${tank.dims[1]} × ${tank.dims[2]} inches.`,
     },
   ];
 
@@ -91,48 +125,17 @@ export default function TankSizePage({ params }: PageProps) {
       </div>
       <div className="page-head">
         <div className="eyebrow">{tank.tagline}</div>
-        <h1>{g}-Gallon Fish Tank: Dimensions, Setup and What Fits</h1>
+        <h1>{g}-Gallon Fish Tank: Best Fish, Stocking Ideas and Setup</h1>
         <p className="quick-answer">
-          <strong>{g}-gallon tank dimensions:</strong> {L} × {W} × {H} inches ({cm(L)} × {cm(W)} ×{" "}
-          {cm(H)} cm), length × width × height. Holds {g} US gallons ({liters} liters) and weighs about{" "}
-          {tank.filledLbs} lbs when full.
+          <strong>What fits in a {g}-gallon tank:</strong> about {popularFits(tank)} as a single
+          species, or a mix such as {describeStock(g, tank.ideas[0].stock)}. The tank measures {L} ×{" "}
+          {W} × {H} inches and weighs about {tank.filledLbs} lbs full.
         </p>
-        <QuickPicks title={`Shopping for a ${g}-gallon tank?`} picks={tankPicksFor(g)} />
         <p className="lead">{tank.intro}</p>
       </div>
 
       <section className="sec" style={{ paddingTop: 18 }}>
-        <dl className="facts">
-          <div>
-            <dt>Dimensions</dt>
-            <dd>
-              {tank.dims[0]} × {tank.dims[1]} × {tank.dims[2]} in<small>length × width × height</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Weight when full</dt>
-            <dd>
-              ~{tank.filledLbs} lbs<small>water, substrate, gear</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Heater</dt>
-            <dd>
-              {list.heaterWatts ? `${list.heaterWatts} watts` : "Often none"}
-              <small>for {featured.analysis.targetTemp}°F in a 68°F room</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Substrate</dt>
-            <dd>
-              {substrateLbsFor(g)} lbs<small>for a 1.5 inch layer</small>
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="sec">
-        <h2>{ideas.length} stocking ideas for a {g}-gallon tank</h2>
+        <h2>Best fish for a {g}-gallon tank: {ideas.length} stocking ideas</h2>
         <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
           Each one passes our checks for tank size, group size, temperature and temperament. Open
           one in the builder to adjust it.
@@ -158,23 +161,14 @@ export default function TankSizePage({ params }: PageProps) {
             </div>
           ))}
         </div>
+        <QuickPicks title={`Shopping for a ${g}-gallon tank?`} picks={tankPicksFor(g)} />
       </section>
 
       <section className="sec">
-        <h2>Shopping list for a {g}-gallon tank</h2>
+        <h2>How many fish can a {g}-gallon tank hold?</h2>
         <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
-          Sized for the &ldquo;{featured.name}&rdquo; idea above. Change the fish in the builder and
-          the list updates.
-        </p>
-        <div className="narrow">
-          <Blueprint gallons={g} analysis={featured.analysis} roomTemp={ROOM_TEMP} />
-        </div>
-      </section>
-
-      <section className="sec">
-        <h2>Fish that fit a {g}-gallon tank</h2>
-        <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
-          The most of each you could keep if it were the only species in the tank.
+          The most of each you could keep if it were the only species in the tank. A mixed tank
+          holds fewer of each.
         </p>
         <div className="table-wrap">
           <table className="data">
@@ -216,6 +210,52 @@ export default function TankSizePage({ params }: PageProps) {
             .
           </p>
         )}
+      </section>
+
+      <section className="sec">
+        <h2>{g}-gallon tank dimensions and weight</h2>
+        <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
+          A standard {g}-gallon glass tank is {L} × {W} × {H} inches ({cm(L)} × {cm(W)} × {cm(H)} cm),
+          length × width × height, and holds {liters} liters.{tank.variantNote ? ` ${tank.variantNote}` : ""}
+        </p>
+        <dl className="facts">
+          <div>
+            <dt>Dimensions</dt>
+            <dd>
+              {L} × {W} × {H} in<small>length × width × height</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Weight</dt>
+            <dd>
+              ~{tank.filledLbs} lbs full<small>about {tank.emptyLbs} lbs empty</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Heater</dt>
+            <dd>
+              {list.heaterWatts ? `${list.heaterWatts} watts` : "Often none"}
+              <small>for {featured.analysis.targetTemp}°F in a 68°F room</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Substrate</dt>
+            <dd>
+              {substrateLbsFor(g)} lbs<small>for a 1.5 inch layer</small>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="sec">
+        <h2>What you need to set up a {g}-gallon tank</h2>
+        <p className="sub" style={{ color: "var(--ink-soft)", margin: "6px 0 16px" }}>
+          Sized for the &ldquo;{featured.name}&rdquo; idea above. Change the fish in the builder and
+          the list updates.
+        </p>
+        <div className="narrow">
+          <Blueprint gallons={g} analysis={featured.analysis} roomTemp={ROOM_TEMP} />
+        </div>
       </section>
 
       <section className="sec">

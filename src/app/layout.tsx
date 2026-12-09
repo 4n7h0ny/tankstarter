@@ -11,9 +11,9 @@ const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"],
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.domain),
-  title: "Aquarium Setup Planner & Stocking Checker | TankStarter",
+  title: "Aquarium Stocking Calculator & Tank Setup Planner | TankStarter",
   description:
-    "Free fish tank planner: pick a tank size and fish, check they fit and get along, and get a shopping list with the heater and filter sized for it.",
+    "Free aquarium stocking calculator: pick a tank size and fish, see if the tank is overstocked and if they get along, and get the heater and filter sized for it.",
   openGraph: {
     type: "website",
     siteName: SITE.name,
