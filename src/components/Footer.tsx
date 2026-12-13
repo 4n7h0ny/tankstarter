@@ -58,6 +58,9 @@ export default function Footer() {
             <li>
               <Link href="/how-it-works">How it works</Link>
             </li>
+            <li>
+              <Link href="/privacy">Privacy policy</Link>
+            </li>
           </ul>
         </div>
       </div>
