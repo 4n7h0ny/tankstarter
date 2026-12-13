@@ -28,15 +28,27 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: PageProps): Metadata {
   const s = SPECIES.find((x) => x.slug === params.slug);
   if (!s) return {};
-  const sizes = TANKS.filter((t) => maxAloneIn(s, t.gallons) > 0)
-    .slice(0, 3)
-    .map((t) => t.gallons);
-  const sizeList = sizes.length ? `${sizes.slice(0, -1).join(", ")}${sizes.length > 1 ? " or " : ""}${sizes[sizes.length - 1]}` : "";
+  // Search Console: these pages rank on page 1 for "how many X in a N gallon tank"
+  // but got almost no clicks, so the title asks that question and the snippet
+  // shows the actual numbers instead of promising them.
+  const fits = TANKS.map((t) => ({ g: t.gallons, max: maxAloneIn(s, t.gallons) }))
+    .filter((t) => t.max > 0)
+    .slice(0, 3);
+  const name = titleCase(s.name);
+  const plural = titleCase(s.plural);
+  const parts = fits.map((f) => `${f.g === 29 ? "29/30" : f.g}-gallon holds ${f.max}`);
+  const answer =
+    parts.length > 1 ? `a ${parts.slice(0, -1).join(", a ")} and a ${parts[parts.length - 1]}` : `a ${parts[0] ?? ""}`;
+  const single = s.maxPerTank === 1;
+  const sizeTitle = fits.map((f) => (f.g === 29 ? 30 : f.g)).join(", ");
   return {
-    title: pageTitle(`${titleCase(s.name)} Tank Size: How Many per Tank & Tank Mates`),
-    description: sizeList
-      ? `How many ${s.plural} fit a ${sizeList} gallon tank, the ${s.tempF[0]}–${s.tempF[1]}°F they need, safe tank mates, and what to buy before you bring them home.`
-      : `${titleCase(s.name)} needs a ${s.minGallons}+ gallon tank at ${s.tempF[0]}–${s.tempF[1]}°F. Safe tank mates and what to buy before you bring them home.`,
+    title: single
+      ? pageTitle(`${name} Tank Size: Minimum Gallons & Tank Mates`)
+      : pageTitle(`How Many ${plural} per Tank? ${sizeTitle} Gallon Chart`),
+    description:
+      fits.length && !single
+        ? `${answer[0].toUpperCase()}${answer.slice(1)} ${s.plural}. Why those limits, the ${s.tempF[0]}–${s.tempF[1]}°F they need, safe tank mates and a setup checklist.`
+        : `${name} needs a ${s.minGallons}+ gallon tank at ${s.tempF[0]}–${s.tempF[1]}°F. Safe tank mates, heater size and what to buy before you bring one home.`,
     alternates: { canonical: `/fish/${s.slug}` },
   };
 }
@@ -210,7 +222,11 @@ export default function FishPage({ params }: PageProps) {
                   </td>
                   <td>
                     {max > 0 && (
-                      <Link href={`/?${encodeTank(tank.gallons, { [s.id]: Math.min(max, Math.max(starterCount(s), 1)) }, ROOM_TEMP)}#builder`}>
+                      <Link
+                        prefetch={false}
+                        rel="nofollow"
+                        href={`/?${encodeTank(tank.gallons, { [s.id]: Math.min(max, Math.max(starterCount(s), 1)) }, ROOM_TEMP)}#builder`}
+                      >
                         Plan this tank
                       </Link>
                     )}
@@ -266,7 +282,7 @@ export default function FishPage({ params }: PageProps) {
         <div className="callout">
           <h2>Plan a tank around {s.plural}</h2>
           <p>Add tank mates, check the stocking level and get the equipment sized for your tank.</p>
-          <Link className="btn" href={`/?${encodeTank(homeTank.gallons, starterStock, ROOM_TEMP)}#builder`}>
+          <Link className="btn" prefetch={false} rel="nofollow" href={`/?${encodeTank(homeTank.gallons, starterStock, ROOM_TEMP)}#builder`}>
             Open the tank builder
           </Link>
         </div>

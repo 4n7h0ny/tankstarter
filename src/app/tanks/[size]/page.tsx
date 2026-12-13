@@ -155,7 +155,7 @@ export default function TankSizePage({ params }: PageProps) {
               <div className="level">
                 {idea.analysis.percent}% stocked · {idea.analysis.targetTemp}°F
               </div>
-              <Link className="btn ghost" href={`/?${encodeTank(g, idea.stock, ROOM_TEMP)}#builder`}>
+              <Link className="btn ghost" prefetch={false} rel="nofollow" href={`/?${encodeTank(g, idea.stock, ROOM_TEMP)}#builder`}>
                 Open in the builder
               </Link>
             </div>
